@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 
 namespace routing {
@@ -19,5 +20,20 @@ inline constexpr double kEarthRadiusM = 6'371'008.8;
 
 /// Great-circle distance in metres (haversine, spherical Earth).
 [[nodiscard]] double distance_m(Coordinate a, Coordinate b);
+
+/// Position in metres from the centre of the Earth.
+using Point3 = std::array<double, 3>;
+[[nodiscard]] Point3 to_point3(Coordinate c);
+
+/// Squared straight-line distance through the Earth.
+[[nodiscard]] inline double squared_chord(const Point3& a, const Point3& b) {
+  const double dx = a[0] - b[0];
+  const double dy = a[1] - b[1];
+  const double dz = a[2] - b[2];
+  return dx * dx + dy * dy + dz * dz;
+}
+
+/// Distance along the surface between two points a given chord apart.
+[[nodiscard]] double arc_length_m(double chord_m);
 
 }  // namespace routing

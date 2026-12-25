@@ -27,9 +27,11 @@ add_library(routing
   src/dijkstra.cpp
   src/geo.cpp
   src/graph.cpp
+  src/kd_tree.cpp
   src/network_io.cpp
   src/osm_loader.cpp
   src/road_network.cpp
+  src/route.cpp
   src/strongly_connected.cpp)
 target_include_directories(routing PUBLIC include PRIVATE src)
 target_link_libraries(routing PRIVATE routing_options osmium_headers)
@@ -42,6 +44,13 @@ target_link_libraries(build_hierarchy PRIVATE routing routing_options)
 
 add_executable(bench_queries bench/bench_queries.cpp)
 target_link_libraries(bench_queries PRIVATE routing routing_options)
+
+add_executable(bench_nearest bench/bench_nearest.cpp)
+target_link_libraries(bench_nearest PRIVATE routing routing_options)
+
+add_executable(demo_server apps/demo_server.cpp)
+target_link_libraries(demo_server PRIVATE routing routing_options httplib_headers)
+target_compile_definitions(demo_server PRIVATE WEB_DIR="${CMAKE_CURRENT_SOURCE_DIR}/web")
 
 include(CTest)
 if(BUILD_TESTING)

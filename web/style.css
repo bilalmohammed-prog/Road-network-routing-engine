@@ -1,0 +1,76 @@
+:root {
+  --ink: #1c2733;
+  --muted: #566473;
+  --line: #d9dfe5;
+  --route: #1557c0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 15px/1.45 system-ui, sans-serif;
+}
+
+#map { position: fixed; inset: 0; }
+
+.panel {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 1000; /* above Leaflet's own layers */
+  width: 330px;
+  max-width: calc(100vw - 24px);
+  padding: 16px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 25%);
+}
+
+h1 { margin: 0 0 4px; font-size: 17px; }
+p { margin: 0; }
+#status { color: var(--muted); }
+#status.error { color: #b3261e; }
+
+.summary { margin-top: 12px; }
+.summary strong { font-size: 24px; }
+.summary span { color: var(--muted); }
+
+table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14px; }
+caption { padding-bottom: 4px; color: var(--muted); text-align: left; }
+th, td { padding: 5px 0; border-top: 1px solid var(--line); text-align: right; font-weight: 400; }
+th:first-child { text-align: left; }
+thead th { color: var(--muted); }
+td { font-variant-numeric: tabular-nums; }
+tbody tr:first-child > * { color: var(--route); font-weight: 600; }
+
+.buttons { display: flex; gap: 8px; margin-top: 14px; }
+button {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover:enabled { background: #f1f4f7; }
+button:focus-visible { outline: 3px solid var(--route); outline-offset: 1px; }
+button:disabled { opacity: 0.5; cursor: default; }
+
+.pin {
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font: 600 13px system-ui, sans-serif;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 50%);
+}
+
+@media (max-width: 600px) {
+  .panel { top: auto; bottom: 24px; left: 12px; width: auto; }
+}

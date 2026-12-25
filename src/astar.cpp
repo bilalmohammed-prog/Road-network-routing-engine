@@ -2,20 +2,12 @@
 
 #include <algorithm>
 #include <cmath>
-#include <numbers>
 
 namespace routing {
 
 StraightLineBound::StraightLineBound(const RoadNetwork& network) {
-  constexpr double kRadPerDeg = std::numbers::pi / 180.0;
   points_.reserve(network.coordinates.size());
-  for (const Coordinate& c : network.coordinates) {
-    const double lat = c.lat() * kRadPerDeg;
-    const double lon = c.lon() * kRadPerDeg;
-    points_.push_back({kEarthRadiusM * std::cos(lat) * std::cos(lon),
-                       kEarthRadiusM * std::cos(lat) * std::sin(lon),
-                       kEarthRadiusM * std::sin(lat)});
-  }
+  for (const Coordinate& c : network.coordinates) points_.push_back(to_point3(c));
   if (network.max_speed_kmh > 0) {
     // Slightly too small, to absorb floating-point error over long distances.
     ms_per_metre_ = 3600.0 / network.max_speed_kmh * (1 - 1e-9);
@@ -23,12 +15,7 @@ StraightLineBound::StraightLineBound(const RoadNetwork& network) {
 }
 
 Weight StraightLineBound::operator()(NodeId u, NodeId v) const {
-  const Point& a = points_[u];
-  const Point& b = points_[v];
-  const double dx = a.x - b.x;
-  const double dy = a.y - b.y;
-  const double dz = a.z - b.z;
-  const double ms = std::sqrt(dx * dx + dy * dy + dz * dz) * ms_per_metre_;
+  const double ms = std::sqrt(squared_chord(points_[u], points_[v])) * ms_per_metre_;
   // The subtraction absorbs floating-point error over short distances. Edge
   // weights are rounded up and this is rounded down, so it stays a lower bound.
   return static_cast<Weight>(std::max(0.0, ms - 1e-3));

@@ -1,8 +1,7 @@
 # Road network routing engine
 
 Shortest-path queries on OpenStreetMap data in C++20. Work in progress: the
-OSM loader, Dijkstra, bidirectional Dijkstra, A*, contraction hierarchies and
-the benchmark harness are done; the web demo comes next.
+engine, benchmarks and web demo are done; the full write-up comes next.
 
 ## Build
 
@@ -22,6 +21,13 @@ CMake downloads pinned versions of libosmium, protozero and GoogleTest.
     scripts/download_data.sh europe/monaco
     build/release/build_graph data/monaco.osm.pbf data/monaco.graph
     build/release/build_hierarchy data/monaco.graph data/monaco.ch
+
+## Web demo
+
+    build/release/demo_server data/monaco.graph data/monaco.ch
+
+Then open http://localhost:8080 and click two points on the map. The background
+map comes from openstreetmap.org, so it needs an internet connection.
 
 ## Benchmark
 

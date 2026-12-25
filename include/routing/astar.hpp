@@ -23,14 +23,11 @@ class StraightLineBound {
   [[nodiscard]] Weight operator()(NodeId u, NodeId v) const;
 
   [[nodiscard]] std::size_t memory_bytes() const {
-    return points_.size() * sizeof(Point);
+    return points_.size() * sizeof(Point3);
   }
 
  private:
-  struct Point {
-    double x, y, z;  // metres from the centre of the Earth
-  };
-  std::vector<Point> points_;
+  std::vector<Point3> points_;
   double ms_per_metre_ = 0;
 };
 

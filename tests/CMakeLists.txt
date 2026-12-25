@@ -8,9 +8,11 @@ add_executable(routing_tests
   dijkstra_test.cpp
   geo_test.cpp
   graph_test.cpp
+  kd_tree_test.cpp
   network_io_test.cpp
   osm_loader_test.cpp
   road_network_test.cpp
+  route_test.cpp
   statistics_test.cpp
   strongly_connected_test.cpp)
 target_link_libraries(routing_tests PRIVATE routing routing_options GTest::gtest_main)
