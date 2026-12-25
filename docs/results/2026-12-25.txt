@@ -1,0 +1,82 @@
+date      2026-12-25
+commit    06e7496
+cpu       Intel(R) Core(TM) 5 210H (pinned to core 2)
+compiler  c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+power     mains
+profile   performance
+
+=== berlin
+drivable ways       183145
+missing nodes       0
+junctions found     245048
+directed segments   497122
+graph nodes         239496
+graph edges         486019
+shape points        514962
+max speed           100.0 km/h
+OSM build time      2.778 s
+OSM build peak RSS  180.6 MiB
+save time           0.008 s
+binary load time    0.002 s
+CSR memory          4.62 MiB
+network memory      12.23 MiB
+nodes               239496
+graph edges         486019
+hierarchy arcs      793214
+of which shortcuts  307384
+contraction time    1.78 s
+hierarchy memory    12.73 MiB
+239496 points, 100000 lookups: build 0.036 s, median 0.68 us, p99 56.06 us, 7.31 MiB
+data/berlin.graph: 239496 nodes, 486019 edges, 1000 queries, seed 42
+algorithm        median us      p99 us     mean us      max us  avg settled     prep s  index MiB   work MiB
+dijkstra            6195.4     13815.2      6399.6     22352.6       117943      0.000       4.62       2.84
+bidirectional       3596.3      9937.7      4014.5     12218.1        65448      0.006       9.24       5.69
+astar               4045.5     15473.4      4850.1     19800.0        67029      0.004      10.10       3.76
+ch                    11.5        16.8        11.1        22.5          159      1.698      12.73       3.66
+data/berlin.graph: 239496 nodes, 486019 edges, 1000 queries, seed 42
+algorithm        median us      p99 us     mean us      max us  avg settled     prep s  index MiB   work MiB
+dijkstra            6105.4     12750.7      6233.0     17788.2       117943      0.000       4.62       2.84
+bidirectional       3593.7     10219.0      3997.4     11419.7        65448      0.006       9.24       5.69
+astar               3892.9     14389.2      4630.8     17841.5        67029      0.004      10.10       3.76
+ch                    11.4        16.7        11.1        27.3          159      1.692      12.73       3.66
+data/berlin.graph: 239496 nodes, 486019 edges, 1000 queries, seed 42
+algorithm        median us      p99 us     mean us      max us  avg settled     prep s  index MiB   work MiB
+dijkstra            6105.6     12839.7      6236.7     16461.3       117943      0.000       4.62       2.84
+bidirectional       3971.0     10804.2      4381.8     12781.1        65448      0.006       9.24       5.69
+astar               4308.5     16347.4      5207.7     21042.5        67029      0.004      10.10       3.76
+ch                    12.0        18.4        11.6        27.3          159      1.816      12.73       3.66
+date      2026-12-25
+commit    06e7496
+cpu       Intel(R) Core(TM) 5 210H (pinned to core 2)
+compiler  c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+power     mains
+profile   performance
+
+=== switzerland
+drivable ways       837102
+missing nodes       0
+junctions found     1208121
+directed segments   2554472
+graph nodes         1170859
+graph edges         2481737
+shape points        8817628
+max speed           140.0 km/h
+OSM build time      15.171 s
+OSM build peak RSS  712.9 MiB
+save time           0.051 s
+binary load time    0.031 s
+CSR memory          23.40 MiB
+network memory      109.07 MiB
+nodes               1170859
+graph edges         2481737
+hierarchy arcs      3845537
+of which shortcuts  1364885
+contraction time    11.34 s
+hierarchy memory    61.87 MiB
+1170859 points, 100000 lookups: build 0.257 s, median 2.26 us, p99 253.35 us, 35.73 MiB
+data/switzerland.graph: 1170859 nodes, 2481737 edges, 1000 queries, seed 42
+algorithm        median us      p99 us     mean us      max us  avg settled     prep s  index MiB   work MiB
+dijkstra           46215.2     90922.0     45163.5    101615.9       585344      0.000      23.40      16.96
+bidirectional      36961.2     94567.5     40736.6    108329.6       432265      0.044      46.80      25.93
+astar              29440.7    108741.6     37952.9    142543.7       350983      0.017      50.20      21.46
+ch                    12.9        21.0        12.9        31.6          180     10.546      61.87      17.87
