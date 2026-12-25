@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Road routing demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="map" aria-label="Map"></div>
+  <main class="panel">
+    <h1>Road routing</h1>
+    <p id="status" role="status">Loading the road network…</p>
+    <progress id="progress" max="1" aria-label="Download progress" hidden></progress>
+    <section id="result" hidden>
+      <p class="summary"><strong id="duration"></strong> <span id="length"></span></p>
+      <table>
+        <caption>Time to compute this route, averaged over repeated runs</caption>
+        <thead>
+          <tr><th scope="col">Algorithm</th><th scope="col">Time</th><th scope="col">Nodes</th></tr>
+        </thead>
+        <tbody id="algorithms"></tbody>
+      </table>
+    </section>
+    <div class="buttons">
+      <button id="random" type="button" disabled>Random route</button>
+      <button id="clear" type="button" disabled>Clear</button>
+    </div>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="routing.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

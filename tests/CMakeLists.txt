@@ -15,7 +15,7 @@ add_executable(routing_tests
   route_test.cpp
   statistics_test.cpp
   strongly_connected_test.cpp)
-target_link_libraries(routing_tests PRIVATE routing routing_options GTest::gtest_main)
+target_link_libraries(routing_tests PRIVATE routing_osm routing_options GTest::gtest_main)
 target_include_directories(routing_tests PRIVATE ${PROJECT_SOURCE_DIR}/bench)
 target_compile_definitions(routing_tests PRIVATE
   TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")

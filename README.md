@@ -73,7 +73,9 @@ skipped, so the result **unpacks** into the original roads.
 | `src/dijkstra.cpp`, `src/bidirectional_dijkstra.cpp`, `src/astar.cpp` | Baseline algorithms |
 | `src/ch/` | Node ordering, witness search, contraction, queries, unpacking |
 | `src/kd_tree.cpp` | Nearest junction to a location |
-| `apps/`, `bench/`, `web/` | Command-line tools and demo server, benchmarks, map page |
+| `apps/`, `bench/` | Command-line tools and demo server, benchmarks |
+| `web/`, `wasm/` | Map page, WebAssembly build |
+| `site/` | Generated public demo, see below |
 
 ## Design decisions
 
@@ -157,6 +159,25 @@ build/release/demo_server data/monaco.graph data/monaco.ch
 Then open http://localhost:8080 and click two points on the map. The background
 map needs an internet connection.
 
+### Browser version
+
+The public demo is a static site: the same C++ code, compiled to WebAssembly,
+answers the queries in the visitor's browser on Berlin's road network. `site/`
+holds the built files, so the host needs no build step. To rebuild it, install
+[Emscripten](https://emscripten.org), prepare the Berlin files as above, then:
+
+```sh
+source /path/to/emsdk/emsdk_env.sh
+scripts/build_site.sh berlin
+python3 -m http.server -d site
+```
+
+Browsers round their clocks, so the page repeats each query for 20 ms and shows
+the average. Repeating one query keeps its data in the processor's cache, so those
+times flatter the fast algorithms and are not comparable with the results above.
+
+### Tests and benchmarks
+
 Run the tests:
 
 ```sh
@@ -177,5 +198,6 @@ Geofabrik updates its extracts daily, so graph sizes will differ slightly.
 ## Data
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
-available under the Open Database License. Extracts by
+available under the Open Database License, which also covers the road network
+files in `site/data`. Extracts by
 [Geofabrik](https://download.geofabrik.de).

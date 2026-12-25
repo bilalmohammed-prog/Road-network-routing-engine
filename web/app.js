@@ -57,12 +57,6 @@ function clearAll() {
   setStatus('Click the map to choose a start.');
 }
 
-async function fetchJson(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`the server answered ${response.status}`);
-  return response.json();
-}
-
 async function updateRoute({ fit = false } = {}) {
   if (markers.length < 2) return;
   hideRoute();
@@ -71,10 +65,10 @@ async function updateRoute({ fit = false } = {}) {
 
   const [from, to] = markers.map((marker) => {
     const { lat, lng } = marker.getLatLng().wrap();
-    return `${lat.toFixed(7)},${lng.toFixed(7)}`;
+    return [lat, lng];
   });
   try {
-    const route = await fetchJson(`/api/route?from=${from}&to=${to}`);
+    const route = await engine.route(from, to);
     if (request === latestRequest) showRoute(route, fit);
   } catch (error) {
     if (request === latestRequest) setStatus(`No route: ${error.message}.`, true);
@@ -144,9 +138,17 @@ $('random').addEventListener('click', () => {
   updateRoute({ fit: true });
 });
 
-fetchJson('/api/info').then((info) => {
+function showProgress(fraction) {
+  $('progress').hidden = false;
+  $('progress').value = fraction;
+}
+
+// `engine` comes from engine.js: the local server, or WebAssembly on the
+// public site.
+engine.load(showProgress).then((info) => {
   bounds = info.bounds;
   map.fitBounds(bounds);
   $('random').disabled = false;
   setStatus('Click the map to choose a start.');
-}).catch((error) => setStatus(`Could not load the network: ${error.message}.`, true));
+}).catch((error) => setStatus(`Could not load the network: ${error.message}.`, true))
+  .finally(() => { $('progress').hidden = true; });

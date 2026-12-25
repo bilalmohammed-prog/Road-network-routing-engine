@@ -59,7 +59,7 @@ class Input {
     const auto size = value<std::uint64_t>();
     // Check before allocating, so a corrupt size cannot exhaust memory.
     if (size > remaining_ / sizeof(T)) fail("file is truncated or corrupt");
-    std::vector<T> result(size);
+    std::vector<T> result(static_cast<std::size_t>(size));
     read(result.data(), size * sizeof(T));
     return result;
   }
