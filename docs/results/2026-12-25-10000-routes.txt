@@ -1,0 +1,113 @@
+date      2026-12-25
+commit    f79ba81
+cpu       Intel(R) Core(TM) 5 210H (pinned to core 2)
+memory    14Gi
+system    Ubuntu 26.04.1 LTS, Linux 7.0.0-48-generic
+compiler  c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+power     mains
+profile   performance
+
+=== monaco
+drivable ways       1147
+missing nodes       0
+junctions found     1245
+directed segments   2120
+graph nodes         1134
+graph edges         1938
+shape points        7143
+max speed           70.0 km/h
+OSM build time      0.020 s
+OSM build peak RSS  8.4 MiB
+save time           0.000 s
+binary load time    0.000 s
+CSR memory          0.02 MiB
+network memory      0.09 MiB
+nodes               1134
+graph edges         1938
+hierarchy arcs      3459
+of which shortcuts  1524
+contraction time    0.00 s
+hierarchy memory    0.06 MiB
+data/monaco.osm.pbf: 709282 bytes
+data/monaco.graph: 94088 bytes
+data/monaco.ch: 55204 bytes
+1134 points, 100000 lookups: build 0.000 s, median 0.34 us, p99 1.76 us, 0.03 MiB
+data/monaco.graph: 1134 nodes, 1938 edges, 10000 queries, seed 42
+algorithm        median us  speedup      p99 us     mean us      max us  avg settled     prep s  index MiB   work MiB
+dijkstra              19.7      1.0        39.6        19.8        68.0          572      0.000       0.02       0.02
+bidirectional         11.6      1.7        33.4        12.7        48.5          329      0.000       0.04       0.03
+astar                 14.2      1.4        49.2        16.7        64.8          361      0.000       0.05       0.02
+ch                     0.9     22.4         1.8         0.9         4.8           25      0.003       0.06       0.02
+bidirectional: 10000 routes compared with dijkstra, 0 mismatches
+astar: 10000 routes compared with dijkstra, 0 mismatches
+ch: 10000 routes compared with dijkstra, 0 mismatches
+
+=== berlin
+drivable ways       183145
+missing nodes       0
+junctions found     245048
+directed segments   497122
+graph nodes         239496
+graph edges         486019
+shape points        514962
+max speed           100.0 km/h
+OSM build time      2.683 s
+OSM build peak RSS  177.8 MiB
+save time           0.007 s
+binary load time    0.002 s
+CSR memory          4.62 MiB
+network memory      12.23 MiB
+nodes               239496
+graph edges         486019
+hierarchy arcs      793214
+of which shortcuts  307384
+contraction time    1.76 s
+hierarchy memory    12.73 MiB
+data/berlin.osm.pbf: 100591019 bytes
+data/berlin.graph: 12825956 bytes
+data/berlin.ch: 12392608 bytes
+239496 points, 100000 lookups: build 0.036 s, median 0.61 us, p99 53.53 us, 7.31 MiB
+data/berlin.graph: 239496 nodes, 486019 edges, 10000 queries, seed 42
+algorithm        median us  speedup      p99 us     mean us      max us  avg settled     prep s  index MiB   work MiB
+dijkstra            6091.5      1.0     12502.4      6144.1     16536.7       119105      0.000       4.62       2.84
+bidirectional       3958.4      1.5     10615.0      4273.0     16332.0        66996      0.006       9.24       5.69
+astar               4404.0      1.4     16620.0      5404.4     21624.9        68599      0.004      10.10       3.76
+ch                    11.3    541.0        17.2        10.9        41.7          159      1.691      12.73       3.66
+bidirectional: 10000 routes compared with dijkstra, 0 mismatches
+astar: 10000 routes compared with dijkstra, 0 mismatches
+ch: 10000 routes compared with dijkstra, 0 mismatches
+
+=== switzerland
+drivable ways       837102
+missing nodes       0
+junctions found     1208121
+directed segments   2554472
+graph nodes         1170859
+graph edges         2481737
+shape points        8817628
+max speed           140.0 km/h
+OSM build time      14.451 s
+OSM build peak RSS  712.0 MiB
+save time           0.057 s
+binary load time    0.031 s
+CSR memory          23.40 MiB
+network memory      109.07 MiB
+nodes               1170859
+graph edges         2481737
+hierarchy arcs      3845537
+of which shortcuts  1364885
+contraction time    10.73 s
+hierarchy memory    61.87 MiB
+data/switzerland.osm.pbf: 554168667 bytes
+data/switzerland.graph: 114372256 bytes
+data/switzerland.ch: 60196840 bytes
+1170859 points, 100000 lookups: build 0.197 s, median 1.92 us, p99 223.91 us, 35.73 MiB
+data/switzerland.graph: 1170859 nodes, 2481737 edges, 10000 queries, seed 42
+algorithm        median us  speedup      p99 us     mean us      max us  avg settled     prep s  index MiB   work MiB
+dijkstra           49806.7      1.0    106374.8     49807.4    407889.4       581565      0.000      23.40      17.00
+bidirectional      34100.3      1.5     91003.9     38984.7    131760.1       418246      0.042      46.80      25.93
+astar              28540.3      1.7    111913.3     37067.0    149027.5       346945      0.020      50.20      21.46
+ch                    12.3   4048.7        20.6        12.4        33.3          179     10.573      61.87      17.87
+bidirectional: 10000 routes compared with dijkstra, 0 mismatches
+astar: 10000 routes compared with dijkstra, 0 mismatches
+ch: 10000 routes compared with dijkstra, 0 mismatches

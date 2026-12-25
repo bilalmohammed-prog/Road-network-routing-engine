@@ -2,53 +2,128 @@
 
 Exact fastest routes on real OpenStreetMap data, written in C++20. On the road
 network of Switzerland (1.17 million junctions), contraction hierarchies answer
-a random query in a median of **12.9 µs**, against 46.2 ms for Dijkstra's
-algorithm: about 3,600 times faster, with identical distances.
+a random query in a median of **12.3 µs**, against 49.8 ms for Dijkstra's
+algorithm: about 4,000 times faster, with identical travel times on all 10,000
+routes compared.
+
+**[Try it in your browser](https://road-network-routing-engine.vercel.app)**: the
+C++ engine compiled to WebAssembly, on the road network of Berlin.
 
 ![Web demo: a route across Switzerland, timed with four algorithms](docs/images/demo.png)
 
 ## Results
 
-Each table uses the same 1,000 uniformly random queries for every algorithm.
+Every algorithm answers the same 10,000 uniformly random routes on each map
+(fixed seed 42).
 
-**Switzerland**: 1,170,859 nodes, 2,481,737 edges (one run)
+### Query performance
 
-| Algorithm | Median | p99 | Nodes settled (mean) | Preprocessing | Graph and index |
-|---|--:|--:|--:|--:|--:|
-| Dijkstra | 46.2 ms | 90.9 ms | 585,344 | none | 23.4 MiB |
-| Bidirectional Dijkstra | 37.0 ms | 94.6 ms | 432,265 | 0.04 s | 46.8 MiB |
-| A* | 29.4 ms | 108.7 ms | 350,983 | 0.02 s | 50.2 MiB |
-| **Contraction hierarchies** | **0.0129 ms** | **0.0210 ms** | **180** | 10.5 s | 61.9 MiB |
+**Switzerland**: 1,170,859 nodes, 2,481,737 edges
 
-**Berlin**: 239,496 nodes, 486,019 edges (middle value of three runs)
+| Algorithm | Median | p99 | Nodes settled (mean) | Speedup (median) |
+|---|--:|--:|--:|--:|
+| Dijkstra | 49.8 ms | 106.4 ms | 581,565 | 1× |
+| Bidirectional Dijkstra | 34.1 ms | 91.0 ms | 418,246 | 1.5× |
+| A* | 28.5 ms | 111.9 ms | 346,945 | 1.7× |
+| **Contraction hierarchies** | **12.3 µs** | **20.6 µs** | **179** | **4,049×** |
 
-| Algorithm | Median | p99 | Nodes settled (mean) | Preprocessing | Graph and index |
-|---|--:|--:|--:|--:|--:|
-| Dijkstra | 6.11 ms | 12.8 ms | 117,943 | none | 4.6 MiB |
-| Bidirectional Dijkstra | 3.60 ms | 10.2 ms | 65,448 | 0.01 s | 9.2 MiB |
-| A* | 4.05 ms | 15.5 ms | 67,029 | < 0.01 s | 10.1 MiB |
-| **Contraction hierarchies** | **0.0115 ms** | **0.0168 ms** | **159** | 1.7 s | 12.7 MiB |
+**Berlin**: 239,496 nodes, 486,019 edges
 
-- **Contraction hierarchies scale.** Switzerland has 4.9 times as many nodes as
-  Berlin. Dijkstra's median grows 7.6 times, that of contraction hierarchies
+| Algorithm | Median | p99 | Nodes settled (mean) | Speedup (median) |
+|---|--:|--:|--:|--:|
+| Dijkstra | 6.09 ms | 12.5 ms | 119,105 | 1× |
+| Bidirectional Dijkstra | 3.96 ms | 10.6 ms | 66,996 | 1.5× |
+| A* | 4.40 ms | 16.6 ms | 68,599 | 1.4× |
+| **Contraction hierarchies** | **11.3 µs** | **17.2 µs** | **159** | **541×** |
+
+**Monaco**: 1,134 nodes, 1,938 edges
+
+| Algorithm | Median | p99 | Nodes settled (mean) | Speedup (median) |
+|---|--:|--:|--:|--:|
+| Dijkstra | 19.7 µs | 39.6 µs | 572 | 1× |
+| Bidirectional Dijkstra | 11.6 µs | 33.4 µs | 329 | 1.7× |
+| A* | 14.2 µs | 49.2 µs | 361 | 1.4× |
+| **Contraction hierarchies** | **0.9 µs** | **1.8 µs** | **25** | **22×** |
+
+- **Contraction hierarchies scale.** From Berlin to Switzerland the network grows
+  4.9 times and Dijkstra's median 8.2 times, but that of contraction hierarchies
   only 1.1 times.
 - **A\* helps the median but not the slowest queries.** Its lower bound assumes
   a straight road at the network's top speed. Real roads are far slower, so on
   long routes it rules out little, while each node costs more to process.
 
-Nearest-junction lookups in the k-d tree, for 100,000 random locations:
+### Preprocessing cost
+
+| | Monaco | Berlin | Switzerland |
+|---|--:|--:|--:|
+| Contraction time | < 0.01 s | 1.7 s | 10.6 s |
+| Edges in the graph | 1,938 | 486,019 | 2,481,737 |
+| Shortcuts in the hierarchy | 1,524 | 307,384 | 1,364,885 |
+| Memory before (graph) | 0.02 MiB | 4.6 MiB | 23.4 MiB |
+| Memory after (hierarchy) | 0.06 MiB | 12.7 MiB | 61.9 MiB |
+| OpenStreetMap file | 0.7 MB | 100.6 MB | 554.2 MB |
+| Graph file, with road shapes | 0.09 MB | 12.8 MB | 114.4 MB |
+| Hierarchy file, added by preprocessing | 0.06 MB | 12.4 MB | 60.2 MB |
+
+### Correctness
+
+The travel time of every route is compared with Dijkstra's.
+
+| Map | Routes | Bidirectional | A* | Contraction hierarchies |
+|---|--:|--:|--:|--:|
+| Monaco | 10,000 | 0 mismatches | 0 mismatches | 0 mismatches |
+| Berlin | 10,000 | 0 mismatches | 0 mismatches | 0 mismatches |
+| Switzerland | 10,000 | 0 mismatches | 0 mismatches | 0 mismatches |
+
+### Nearest junction (k-d tree)
+
+100,000 random locations per map:
 
 | Map | Build | Median | p99 | Memory |
 |---|--:|--:|--:|--:|
-| Berlin | 0.04 s | 0.68 µs | 56 µs | 7.3 MiB |
-| Switzerland | 0.26 s | 2.26 µs | 253 µs | 35.7 MiB |
+| Berlin | 0.04 s | 0.61 µs | 54 µs | 7.3 MiB |
+| Switzerland | 0.20 s | 1.92 µs | 224 µs | 35.7 MiB |
 
-Measured on 25 December 2026 on a laptop with an Intel Core 5 210H, on mains
-power in performance mode, single-threaded and pinned to one core, built with
-GCC 15.2 in CMake's Release configuration. Other desktop programs were open.
-Query times cover the distance only, not path unpacking. Memory excludes each
-query object's working memory (at most 26 MiB). The
-[raw output](docs/results/2026-12-25.txt) has every number.
+### Browser demo
+
+Berlin, in Chrome 158 on the same laptop:
+
+| | Result |
+|---|--:|
+| Download, compressed | 13.4 MB |
+| Load time of the public site, empty cache (5 visits) | 2.4 to 4.1 s |
+| Contraction hierarchies, mean of 10,000 routes (3 runs) | 12.9 to 13.4 µs |
+| Dijkstra, mean of 100 routes (3 runs) | 7.1 to 7.7 ms |
+
+Load time depends mostly on the connection. To measure your own device, open the
+[demo with `?benchmark`](https://road-network-routing-engine.vercel.app/?benchmark).
+
+### Conditions
+
+Measured on 25 December 2026, one run per map:
+
+- **Hardware:** laptop with an Intel Core 5 210H and 14 GiB of usable
+  memory, on mains power in performance mode.
+- **Software:** Ubuntu 26.04.1, Linux 7.0, GCC 15.2, CMake Release build. Other
+  desktop programs were open.
+- **Method:** one thread, pinned to one core (except in the browser). Query times
+  cover the travel time only, not path unpacking. Memory excludes each query
+  object's working memory (at most 26 MiB).
+
+Timings vary between runs: an [earlier run](docs/results/2026-12-25.txt) with
+1,000 routes gave a speedup of about 3,600 on Switzerland and 530 on Berlin. The
+[raw output](docs/results/2026-12-25-10000-routes.txt) has every number. To
+reproduce the tables after [building](#build-and-run):
+
+```sh
+scripts/download_data.sh europe/monaco
+scripts/download_data.sh europe/germany/berlin
+scripts/download_data.sh europe/switzerland
+CPU=2 scripts/run_benchmarks.sh monaco berlin switzerland
+```
+
+This took about half an hour. Geofabrik updates its extracts daily, so graph
+sizes will differ slightly.
 
 ## How it works
 
@@ -122,8 +197,7 @@ skipped, so the result **unpacks** into the original roads.
   1 and 3 nodes, and with weights close to the 32-bit limit.
 - The binary file loaders are fed every possible truncation and corrupted bytes.
 
-The benchmark stops with an error if any algorithm disagrees with Dijkstra on any
-query. During development, the Berlin and Monaco graphs were also rebuilt by an
+The benchmark fails if any algorithm disagrees with Dijkstra on any query. During development, the Berlin and Monaco graphs were also rebuilt by an
 independent Python script and matched exactly, and 1,000 Berlin distances matched
 SciPy's Dijkstra.
 
@@ -184,16 +258,7 @@ Run the tests:
 cmake --preset debug && cmake --build --preset debug && ctest --preset debug
 ```
 
-Reproduce the results (`CPU` pins the benchmark to one core):
-
-```sh
-scripts/download_data.sh europe/germany/berlin
-scripts/download_data.sh europe/switzerland
-CPU=2 RUNS=3 scripts/run_benchmarks.sh berlin
-CPU=2 RUNS=1 scripts/run_benchmarks.sh switzerland
-```
-
-Geofabrik updates its extracts daily, so graph sizes will differ slightly.
+To repeat the measurements, see [Conditions](#conditions).
 
 ## Data
 
