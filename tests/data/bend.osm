@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="handmade">
+  <node id="2" version="1" lat="0" lon="0.001"/>
+  <node id="3" version="1" lat="0" lon="0.002"/>
+  <node id="5" version="1" lat="0.001" lon="0.001"/>
+  <node id="6" version="1" lat="0.001" lon="0.002"/>
+  <way id="1" version="1">
+    <nd ref="2"/>
+    <nd ref="5"/>
+    <nd ref="6"/>
+    <nd ref="3"/>
+    <tag k="highway" v="primary"/>
+    <tag k="maxspeed" v="72"/>
+  </way>
+</osm>
