@@ -20,6 +20,8 @@
 
 #include "routing/astar.hpp"
 #include "routing/bidirectional_dijkstra.hpp"
+#include "routing/ch/contraction.hpp"
+#include "routing/ch/query.hpp"
 #include "routing/dijkstra.hpp"
 #include "routing/network_io.hpp"
 #include "statistics.hpp"
@@ -226,6 +228,18 @@ int main(int argc, char** argv) {
       result.index_bytes = graph.memory_bytes() + bound->memory_bytes();
       routing::AStar astar(graph, *bound);
       measure(astar, queries, result, graph);
+      results.push_back(std::move(result));
+    }
+    {
+      Result result;
+      result.name = "ch";
+      routing::ch::Hierarchy hierarchy;
+      result.preprocessing_s =
+          seconds([&] { hierarchy = routing::ch::contract(graph); });
+      // Queries do not need the original graph.
+      result.index_bytes = hierarchy.memory_bytes();
+      routing::ch::Query query(hierarchy);
+      measure(query, queries, result, graph);
       results.push_back(std::move(result));
     }
     for (const Result& result : results) check_against(results.front(), result, queries);

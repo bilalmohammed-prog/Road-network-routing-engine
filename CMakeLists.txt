@@ -20,6 +20,10 @@ add_library(routing
   src/astar.cpp
   src/bidirectional_dijkstra.cpp
   src/car_profile.cpp
+  src/ch/contraction.cpp
+  src/ch/hierarchy.cpp
+  src/ch/hierarchy_io.cpp
+  src/ch/query.cpp
   src/dijkstra.cpp
   src/geo.cpp
   src/graph.cpp
@@ -27,11 +31,14 @@ add_library(routing
   src/osm_loader.cpp
   src/road_network.cpp
   src/strongly_connected.cpp)
-target_include_directories(routing PUBLIC include)
+target_include_directories(routing PUBLIC include PRIVATE src)
 target_link_libraries(routing PRIVATE routing_options osmium_headers)
 
 add_executable(build_graph apps/build_graph.cpp)
 target_link_libraries(build_graph PRIVATE routing routing_options)
+
+add_executable(build_hierarchy apps/build_hierarchy.cpp)
+target_link_libraries(build_hierarchy PRIVATE routing routing_options)
 
 add_executable(bench_queries bench/bench_queries.cpp)
 target_link_libraries(bench_queries PRIVATE routing routing_options)

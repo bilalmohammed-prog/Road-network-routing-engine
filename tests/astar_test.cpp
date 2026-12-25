@@ -47,10 +47,14 @@ constexpr Region kRegions[] = {{1'000, 525'000'000, 134'000'000},
                                {400'000'000, 100'000'000, 0},
                                {100'000'000, -500'000'000, 1'750'000'000}};
 
-TEST(AStar, MatchesDijkstraAndBoundNeverExceedsTheDistance) {
-  std::mt19937 rng(5);
-  for (int round = 0; round < 200; ++round) {
-    const Region region = kRegions[round % 4];
+// One test per region, so that they can run in parallel.
+class AStarInRegion : public testing::TestWithParam<std::size_t> {};
+INSTANTIATE_TEST_SUITE_P(Regions, AStarInRegion, testing::Range<std::size_t>(0, 4));
+
+TEST_P(AStarInRegion, MatchesDijkstraAndBoundNeverExceedsTheDistance) {
+  const Region region = kRegions[GetParam()];
+  std::mt19937 rng(5 + static_cast<std::uint32_t>(GetParam()));
+  for (int round = 0; round < 50; ++round) {
     const RoadNetwork network =
         random_network(rng, region.extent_e7, region.lat_e7, region.lon_e7);
     const StraightLineBound bound(network);
