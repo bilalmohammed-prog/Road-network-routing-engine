@@ -143,12 +143,37 @@ function showProgress(fraction) {
   $('progress').value = fraction;
 }
 
+// Opening the public site with ?benchmark measures this device.
+async function runBenchmark(loadMs) {
+  const files = [performance.getEntriesByType('navigation')[0],
+    ...performance.getEntriesByType('resource')]
+    .filter((entry) => new URL(entry.name).origin === location.origin);
+  const downloaded = files.reduce((sum, entry) => sum + entry.transferSize, 0);
+  setStatus('Measuring, please wait…');
+  await new Promise((resolve) => { setTimeout(resolve, 200); }); // show the message
+
+  const result = await engine.benchmark(10000, 100, 42);
+  const lines = [
+    `Load time: ${(loadMs / 1000).toFixed(2)} s`,
+    `Downloaded: ${(downloaded / 1e6).toFixed(2)} MB (0 if cached)`,
+    ...result.algorithms.map((algorithm) =>
+      `${algorithm.name}: ${algorithm.mean_us.toFixed(1)} µs mean, ${algorithm.routes} routes`),
+    `Mismatches: ${result.mismatches}`,
+    navigator.userAgent,
+  ];
+  $('report').textContent = lines.join('\n');
+  $('report').hidden = false;
+  setStatus('Benchmark finished.');
+}
+
 // `engine` comes from engine.js: the local server, or WebAssembly on the
 // public site.
-engine.load(showProgress).then((info) => {
+engine.load(showProgress).then(async (info) => {
+  const loadMs = performance.now(); // since the visitor opened the page
   bounds = info.bounds;
   map.fitBounds(bounds);
   $('random').disabled = false;
   setStatus('Click the map to choose a start.');
-}).catch((error) => setStatus(`Could not load the network: ${error.message}.`, true))
+  if (engine.benchmark && location.search === '?benchmark') await runBenchmark(loadMs);
+}).catch((error) => setStatus(`Something went wrong: ${error.message}.`, true))
   .finally(() => { $('progress').hidden = true; });

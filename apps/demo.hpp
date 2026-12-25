@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include <mutex>
 #include <string>
 
@@ -27,6 +29,12 @@ class Demo {
   /// Fastest route between the junctions nearest to two locations, timed with
   /// every algorithm. Thread-safe.
   [[nodiscard]] std::string route(Coordinate from, Coordinate to);
+
+  /// Mean query times over random routes, for devices without the native tools.
+  /// Contraction hierarchies answer `routes` of them, the slow algorithms only
+  /// the first `slow_routes`; those are also compared with Dijkstra.
+  [[nodiscard]] std::string benchmark(std::size_t routes, std::size_t slow_routes,
+                                      std::uint32_t seed);
 
  private:
   RoadNetwork network_;

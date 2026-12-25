@@ -134,28 +134,29 @@ void measure(Algorithm& algorithm, const std::vector<Query>& queries, Result& re
   result.workspace_bytes = algorithm.memory_bytes();
 }
 
-void check_against(const Result& reference, const Result& result,
-                   const std::vector<Query>& queries) {
-  for (std::size_t i = 0; i < queries.size(); ++i) {
-    if (result.distances[i] == reference.distances[i]) continue;
-    throw std::runtime_error(
-        result.name + " is wrong for " + std::to_string(queries[i].source) + " -> " +
-        std::to_string(queries[i].target) + ": got " +
-        std::to_string(result.distances[i]) + ", expected " +
-        std::to_string(reference.distances[i]));
+/// Prints how many distances differ from the reference and returns that number.
+std::size_t count_mismatches(const Result& reference, const Result& result) {
+  std::size_t mismatches = 0;
+  for (std::size_t i = 0; i < reference.distances.size(); ++i) {
+    if (result.distances[i] != reference.distances[i]) ++mismatches;
   }
+  std::printf("%s: %zu routes compared with %s, %zu mismatches\n", result.name.c_str(),
+              reference.distances.size(), reference.name.c_str(), mismatches);
+  return mismatches;
 }
 
 void print(const std::vector<Result>& results) {
   using routing::bench::mean;
   using routing::bench::percentile;
   constexpr double kMiB = 1024 * 1024;
-  std::printf("%-14s %11s %11s %11s %11s %12s %10s %10s %10s\n", "algorithm",
-              "median us", "p99 us", "mean us", "max us", "avg settled", "prep s",
+  std::printf("%-14s %11s %8s %11s %11s %11s %12s %10s %10s %10s\n",
+              "algorithm", "median us", "speedup", "p99 us", "mean us", "max us", "avg settled", "prep s",
               "index MiB", "work MiB");
+  const double reference = percentile(results.front().times_us, 50);
   for (const Result& r : results) {
-    std::printf("%-14s %11.1f %11.1f %11.1f %11.1f %12.0f %10.3f %10.2f %10.2f\n",
-                r.name.c_str(), percentile(r.times_us, 50), percentile(r.times_us, 99),
+    const double median = percentile(r.times_us, 50);
+    std::printf("%-14s %11.1f %8.1f %11.1f %11.1f %11.1f %12.0f %10.3f %10.2f %10.2f\n",
+                r.name.c_str(), median, reference / median, percentile(r.times_us, 99),
                 mean(r.times_us), percentile(r.times_us, 100), mean(r.settled),
                 r.preprocessing_s, static_cast<double>(r.index_bytes) / kMiB,
                 static_cast<double>(r.workspace_bytes) / kMiB);
@@ -242,10 +243,13 @@ int main(int argc, char** argv) {
       measure(query, queries, result, graph);
       results.push_back(std::move(result));
     }
-    for (const Result& result : results) check_against(results.front(), result, queries);
-
     print(results);
+    std::size_t mismatches = 0;
+    for (std::size_t i = 1; i < results.size(); ++i) {
+      mismatches += count_mismatches(results.front(), results[i]);
+    }
     if (!options.csv_file.empty()) write_csv(options.csv_file, results, queries);
+    if (mismatches > 0) throw std::runtime_error("an algorithm returned a wrong distance");
   } catch (const std::exception& error) {
     std::fprintf(stderr, "error: %s\n", error.what());
     return 1;

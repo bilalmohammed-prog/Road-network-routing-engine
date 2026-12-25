@@ -55,4 +55,13 @@ EMSCRIPTEN_KEEPALIVE const char* demo_route(double from_lat, double from_lon,
   });
 }
 
+EMSCRIPTEN_KEEPALIVE const char* demo_benchmark(std::uint32_t routes,
+                                                std::uint32_t slow_routes,
+                                                std::uint32_t seed) {
+  return to_result([&] {
+    if (!demo) throw std::logic_error("no network loaded");
+    return demo->benchmark(routes, slow_routes, seed);
+  });
+}
+
 }  // extern "C"

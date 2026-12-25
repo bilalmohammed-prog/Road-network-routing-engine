@@ -47,6 +47,10 @@ const engine = (() => {
       files.forEach((name) => module.FS.unlink(name)); // the engine has its own copy
       return info;
     },
+    /** Mean query times over random routes. Only this version offers it. */
+    async benchmark(routes, slowRoutes, seed) {
+      return call('demo_benchmark', Array(3).fill('number'), [routes, slowRoutes, seed]);
+    },
     async route(from, to) {
       return call('demo_route', Array(4).fill('number'), [...from, ...to]);
     },
