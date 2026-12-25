@@ -17,6 +17,8 @@ include(cmake/CompilerOptions.cmake)
 include(cmake/Dependencies.cmake)
 
 add_library(routing
+  src/astar.cpp
+  src/bidirectional_dijkstra.cpp
   src/car_profile.cpp
   src/dijkstra.cpp
   src/geo.cpp

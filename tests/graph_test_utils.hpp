@@ -1,7 +1,8 @@
 #pragma once
 
+#include <gtest/gtest.h>
+
 #include <cstdint>
-#include <optional>
 #include <random>
 #include <vector>
 
@@ -26,22 +27,20 @@ inline Graph random_graph(std::mt19937& rng, NodeId max_nodes, Weight max_weight
   return Graph::from_edges(n, edges);
 }
 
-/// Length of a node path using the cheapest edge at each step, or nullopt if
-/// two consecutive nodes are not connected.
-inline std::optional<std::uint64_t> path_length(const Graph& graph,
-                                                const std::vector<NodeId>& path) {
-  std::uint64_t total = 0;
-  for (std::size_t i = 1; i < path.size(); ++i) {
-    std::optional<Weight> best;
-    for (const EdgeId e : graph.out_edges(path[i - 1])) {
-      if (graph.target(e) == path[i] && (!best || graph.weight(e) < *best)) {
-        best = graph.weight(e);
-      }
-    }
-    if (!best) return std::nullopt;
-    total += *best;
+/// Checks distance and path of every algorithm in the same way.
+template <typename Algorithm>
+void expect_correct(const Graph& graph, Algorithm& algorithm, NodeId s, NodeId t,
+                    Weight expected) {
+  ASSERT_EQ(algorithm.query(s, t), expected) << s << " -> " << t;
+  const std::vector<NodeId> path = algorithm.path();
+  if (expected == kInfinity) {
+    ASSERT_TRUE(path.empty());
+    return;
   }
-  return total;
+  ASSERT_FALSE(path.empty());
+  ASSERT_EQ(path.front(), s);
+  ASSERT_EQ(path.back(), t);
+  ASSERT_EQ(path_length(graph, path), expected);
 }
 
 }  // namespace routing::testing_utils

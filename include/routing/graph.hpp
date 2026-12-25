@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <optional>
 #include <ranges>
 #include <span>
 #include <vector>
@@ -49,6 +50,9 @@ class Graph {
   [[nodiscard]] NodeId target(EdgeId e) const { return targets_[e]; }
   [[nodiscard]] Weight weight(EdgeId e) const { return weights_[e]; }
 
+  /// Throws std::out_of_range unless u < num_nodes().
+  void check_node(NodeId u) const;
+
   /// Graph with every edge flipped, for searching backwards from a target.
   /// Its edge ids are unrelated to the ids in this graph.
   [[nodiscard]] Graph reversed() const;
@@ -67,5 +71,10 @@ class Graph {
   std::vector<NodeId> targets_;
   std::vector<Weight> weights_;
 };
+
+/// Length of a node path using the cheapest edge at each step, or nullopt if
+/// two consecutive nodes are not connected.
+[[nodiscard]] std::optional<std::uint64_t> path_length(const Graph& graph,
+                                                       std::span<const NodeId> path);
 
 }  // namespace routing

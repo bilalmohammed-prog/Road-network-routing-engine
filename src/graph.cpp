@@ -55,6 +55,10 @@ Graph Graph::from_csr(std::vector<EdgeId> offsets, std::vector<NodeId> targets,
   return graph;
 }
 
+void Graph::check_node(NodeId u) const {
+  if (u >= num_nodes()) throw std::out_of_range("unknown node id");
+}
+
 Graph Graph::reversed() const {
   std::vector<Edge> edges;
   edges.reserve(num_edges());
@@ -69,6 +73,22 @@ Graph Graph::reversed() const {
 std::size_t Graph::memory_bytes() const {
   return offsets_.size() * sizeof(EdgeId) + targets_.size() * sizeof(NodeId) +
          weights_.size() * sizeof(Weight);
+}
+
+std::optional<std::uint64_t> path_length(const Graph& graph,
+                                         std::span<const NodeId> path) {
+  std::uint64_t total = 0;
+  for (std::size_t i = 1; i < path.size(); ++i) {
+    std::optional<Weight> best;
+    for (const EdgeId e : graph.out_edges(path[i - 1])) {
+      if (graph.target(e) == path[i] && (!best || graph.weight(e) < *best)) {
+        best = graph.weight(e);
+      }
+    }
+    if (!best) return std::nullopt;
+    total += *best;
+  }
+  return total;
 }
 
 }  // namespace routing

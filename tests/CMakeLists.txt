@@ -1,6 +1,8 @@
 include(GoogleTest)
 
 add_executable(routing_tests
+  astar_test.cpp
+  bidirectional_dijkstra_test.cpp
   car_profile_test.cpp
   dijkstra_test.cpp
   geo_test.cpp

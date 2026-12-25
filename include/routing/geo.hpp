@@ -15,6 +15,8 @@ struct Coordinate {
   friend bool operator==(const Coordinate&, const Coordinate&) = default;
 };
 
+inline constexpr double kEarthRadiusM = 6'371'008.8;
+
 /// Great-circle distance in metres (haversine, spherical Earth).
 [[nodiscard]] double distance_m(Coordinate a, Coordinate b);
 

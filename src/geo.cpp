@@ -7,7 +7,6 @@
 namespace routing {
 
 double distance_m(Coordinate a, Coordinate b) {
-  constexpr double kEarthRadiusM = 6'371'008.8;
   constexpr double kRadPerDeg = std::numbers::pi / 180.0;
 
   const double sin_dlat = std::sin((b.lat() - a.lat()) * kRadPerDeg / 2);

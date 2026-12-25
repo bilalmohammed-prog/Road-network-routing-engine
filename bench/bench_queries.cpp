@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <exception>
 #include <fstream>
+#include <optional>
 #include <random>
 #include <stdexcept>
 #include <string>
@@ -17,6 +18,8 @@
 #include <utility>
 #include <vector>
 
+#include "routing/astar.hpp"
+#include "routing/bidirectional_dijkstra.hpp"
 #include "routing/dijkstra.hpp"
 #include "routing/network_io.hpp"
 #include "statistics.hpp"
@@ -91,14 +94,30 @@ std::vector<Query> random_queries(std::size_t num_nodes, const Options& options)
   return queries;
 }
 
-/// Works for any class with query(), settled_nodes() and memory_bytes().
+template <typename F>
+double seconds(F&& work) {
+  const auto start = Clock::now();
+  work();
+  return std::chrono::duration<double>(Clock::now() - start).count();
+}
+
+/// Works for any class with query(), path(), settled_nodes(), memory_bytes().
 template <typename Algorithm>
-void measure(Algorithm& algorithm, const std::vector<Query>& queries, Result& result) {
-  // Warm up, so that page faults and heap growth are not charged to the first
-  // measured queries.
-  const std::size_t warmup = std::min<std::size_t>(queries.size(), 50);
+void measure(Algorithm& algorithm, const std::vector<Query>& queries, Result& result,
+             const routing::Graph& graph) {
+  // An untimed round first. It checks the paths, and it keeps page faults and
+  // heap growth out of the measurements.
+  const std::size_t warmup = std::min<std::size_t>(queries.size(), 100);
   for (std::size_t i = 0; i < warmup; ++i) {
-    algorithm.query(queries[i].source, queries[i].target);
+    const auto [source, target] = queries[i];
+    const routing::Weight distance = algorithm.query(source, target);
+    const std::vector<routing::NodeId> path = algorithm.path();
+    const bool valid = distance == routing::kInfinity
+                           ? path.empty()
+                           : !path.empty() && path.front() == source &&
+                                 path.back() == target &&
+                                 routing::path_length(graph, path) == distance;
+    if (!valid) throw std::runtime_error(result.name + " returned a wrong path");
   }
 
   for (const Query& q : queries) {
@@ -186,10 +205,29 @@ int main(int argc, char** argv) {
       result.name = "dijkstra";
       result.index_bytes = graph.memory_bytes();
       routing::Dijkstra dijkstra(graph);
-      measure(dijkstra, queries, result);
+      measure(dijkstra, queries, result, graph);
       results.push_back(std::move(result));
     }
-    // Further algorithms go here.
+    {
+      Result result;
+      result.name = "bidirectional";
+      routing::Graph backward;
+      result.preprocessing_s = seconds([&] { backward = graph.reversed(); });
+      result.index_bytes = graph.memory_bytes() + backward.memory_bytes();
+      routing::BidirectionalDijkstra bidirectional(graph, backward);
+      measure(bidirectional, queries, result, graph);
+      results.push_back(std::move(result));
+    }
+    {
+      Result result;
+      result.name = "astar";
+      std::optional<routing::StraightLineBound> bound;
+      result.preprocessing_s = seconds([&] { bound.emplace(network); });
+      result.index_bytes = graph.memory_bytes() + bound->memory_bytes();
+      routing::AStar astar(graph, *bound);
+      measure(astar, queries, result, graph);
+      results.push_back(std::move(result));
+    }
     for (const Result& result : results) check_against(results.front(), result, queries);
 
     print(results);

@@ -1,8 +1,8 @@
 # Road network routing engine
 
 Shortest-path queries on OpenStreetMap data in C++20. Work in progress: the
-OSM loader, the graph, Dijkstra and the benchmark harness are done; faster
-algorithms come next.
+OSM loader, Dijkstra, bidirectional Dijkstra, A* and the benchmark harness are
+done; contraction hierarchies come next.
 
 ## Build
 
@@ -27,6 +27,6 @@ CMake downloads pinned versions of libosmium, protozero and GoogleTest.
     build/release/bench_queries data/monaco.graph --queries 1000 --seed 42
 
 Reports median, p99, mean and maximum query time, settled nodes, preprocessing
-time and memory. `--csv file` writes every single query.
+time and memory, and fails if any algorithm disagrees with Dijkstra. `--csv file` writes every single query.
 
 Map data © OpenStreetMap contributors, ODbL.

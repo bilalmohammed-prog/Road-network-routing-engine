@@ -1,18 +1,17 @@
 #pragma once
 
 #include <cstddef>
-#include <cstdint>
 #include <span>
 #include <vector>
 
 #include "routing/graph.hpp"
+#include "routing/search_space.hpp"
 
 namespace routing {
 
 /// Dijkstra's algorithm: the reference that faster algorithms are checked against.
 ///
-/// The object owns its working memory and reuses it, so a query costs time in
-/// proportion to the nodes it touches, not to the size of the graph. The graph
+/// The object owns its working memory and reuses it between queries. The graph
 /// must outlive it. Not thread-safe; use one object per thread.
 class Dijkstra {
  public:
@@ -35,22 +34,13 @@ class Dijkstra {
   [[nodiscard]] std::size_t settled_nodes() const { return settled_; }
 
   /// Bytes of working memory, excluding the graph.
-  [[nodiscard]] std::size_t memory_bytes() const;
+  [[nodiscard]] std::size_t memory_bytes() const { return space_.memory_bytes(); }
 
  private:
   void search(NodeId source, NodeId target);
-  void check_node(NodeId node) const;
-  void push(Weight distance, NodeId node);
 
   const Graph* graph_;
-  std::vector<Weight> distance_;
-  std::vector<NodeId> parent_;
-  std::vector<NodeId> touched_;  // nodes whose distance must be reset
-
-  // Binary min-heap. An entry packs the distance into the high half and the
-  // node into the low half, so comparing entries compares distances first.
-  std::vector<std::uint64_t> heap_;
-
+  SearchSpace space_;
   NodeId target_ = kInvalidNode;
   std::size_t settled_ = 0;
 };

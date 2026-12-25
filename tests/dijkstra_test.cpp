@@ -12,7 +12,6 @@
 namespace routing {
 namespace {
 
-using testing_utils::path_length;
 using testing_utils::random_graph;
 
 /// Bellman-Ford: slow, but shares no idea or code with Dijkstra.
@@ -97,16 +96,8 @@ TEST(Dijkstra, MatchesBellmanFordOnRandomGraphs) {
     for (NodeId s = 0; s < graph.num_nodes(); ++s) {
       const std::vector<Weight> expected = bellman_ford(graph, s);
       for (NodeId t = 0; t < graph.num_nodes(); ++t) {
-        ASSERT_EQ(dijkstra.query(s, t), expected[t]);
-        const std::vector<NodeId> path = dijkstra.path();
-        if (expected[t] == kInfinity) {
-          ASSERT_TRUE(path.empty());
-          continue;
-        }
-        ASSERT_FALSE(path.empty());
-        ASSERT_EQ(path.front(), s);
-        ASSERT_EQ(path.back(), t);
-        ASSERT_EQ(path_length(graph, path), expected[t]);
+        ASSERT_NO_FATAL_FAILURE(
+            testing_utils::expect_correct(graph, dijkstra, s, t, expected[t]));
       }
       ASSERT_TRUE(std::ranges::equal(dijkstra.all_distances(s), expected));
       ASSERT_TRUE(dijkstra.path().empty());
