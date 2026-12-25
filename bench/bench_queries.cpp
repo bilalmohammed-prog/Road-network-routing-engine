@@ -1,0 +1,201 @@
+// Measures query times of the routing algorithms on uniformly random queries.
+//
+// Every algorithm answers the same queries, one at a time on one thread, and
+// its distances must equal Dijkstra's or the benchmark fails.
+
+#include <algorithm>
+#include <charconv>
+#include <chrono>
+#include <cstdint>
+#include <cstdio>
+#include <exception>
+#include <fstream>
+#include <random>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "routing/dijkstra.hpp"
+#include "routing/network_io.hpp"
+#include "statistics.hpp"
+
+namespace {
+
+using Clock = std::chrono::steady_clock;
+
+struct Query {
+  routing::NodeId source;
+  routing::NodeId target;
+};
+
+struct Result {
+  std::string name;
+  double preprocessing_s = 0;
+  std::size_t index_bytes = 0;      // data shared by all queries, graph included
+  std::size_t workspace_bytes = 0;  // working memory of one query object
+  std::vector<routing::Weight> distances;
+  std::vector<double> times_us;
+  std::vector<double> settled;
+};
+
+struct Options {
+  std::string graph_file;
+  std::string csv_file;
+  std::uint32_t queries = 1000;
+  std::uint32_t seed = 42;
+};
+
+std::uint32_t parse_number(std::string_view text) {
+  std::uint32_t value = 0;
+  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
+  if (error != std::errc{} || end != text.data() + text.size()) {
+    throw std::invalid_argument("not a number: " + std::string(text));
+  }
+  return value;
+}
+
+Options parse_options(int argc, char** argv) {
+  Options options;
+  for (int i = 1; i < argc; ++i) {
+    const std::string_view arg = argv[i];
+    const auto next = [&]() -> const char* {
+      if (++i == argc) throw std::invalid_argument(std::string(arg) + " needs a value");
+      return argv[i];
+    };
+    if (arg == "--queries") {
+      options.queries = parse_number(next());
+    } else if (arg == "--seed") {
+      options.seed = parse_number(next());
+    } else if (arg == "--csv") {
+      options.csv_file = next();
+    } else if (!arg.starts_with("--") && options.graph_file.empty()) {
+      options.graph_file = arg;
+    } else {
+      throw std::invalid_argument("unexpected argument: " + std::string(arg));
+    }
+  }
+  if (options.graph_file.empty()) throw std::invalid_argument("no graph file given");
+  if (options.queries == 0) throw std::invalid_argument("--queries must be positive");
+  return options;
+}
+
+std::vector<Query> random_queries(std::size_t num_nodes, const Options& options) {
+  std::mt19937_64 rng(options.seed);
+  std::vector<Query> queries(options.queries);
+  for (Query& q : queries) {
+    q.source = static_cast<routing::NodeId>(rng() % num_nodes);
+    q.target = static_cast<routing::NodeId>(rng() % num_nodes);
+  }
+  return queries;
+}
+
+/// Works for any class with query(), settled_nodes() and memory_bytes().
+template <typename Algorithm>
+void measure(Algorithm& algorithm, const std::vector<Query>& queries, Result& result) {
+  // Warm up, so that page faults and heap growth are not charged to the first
+  // measured queries.
+  const std::size_t warmup = std::min<std::size_t>(queries.size(), 50);
+  for (std::size_t i = 0; i < warmup; ++i) {
+    algorithm.query(queries[i].source, queries[i].target);
+  }
+
+  for (const Query& q : queries) {
+    const auto start = Clock::now();
+    const routing::Weight distance = algorithm.query(q.source, q.target);
+    const auto stop = Clock::now();
+    result.distances.push_back(distance);
+    result.times_us.push_back(
+        std::chrono::duration<double, std::micro>(stop - start).count());
+    result.settled.push_back(static_cast<double>(algorithm.settled_nodes()));
+  }
+  result.workspace_bytes = algorithm.memory_bytes();
+}
+
+void check_against(const Result& reference, const Result& result,
+                   const std::vector<Query>& queries) {
+  for (std::size_t i = 0; i < queries.size(); ++i) {
+    if (result.distances[i] == reference.distances[i]) continue;
+    throw std::runtime_error(
+        result.name + " is wrong for " + std::to_string(queries[i].source) + " -> " +
+        std::to_string(queries[i].target) + ": got " +
+        std::to_string(result.distances[i]) + ", expected " +
+        std::to_string(reference.distances[i]));
+  }
+}
+
+void print(const std::vector<Result>& results) {
+  using routing::bench::mean;
+  using routing::bench::percentile;
+  constexpr double kMiB = 1024 * 1024;
+  std::printf("%-14s %11s %11s %11s %11s %12s %10s %10s %10s\n", "algorithm",
+              "median us", "p99 us", "mean us", "max us", "avg settled", "prep s",
+              "index MiB", "work MiB");
+  for (const Result& r : results) {
+    std::printf("%-14s %11.1f %11.1f %11.1f %11.1f %12.0f %10.3f %10.2f %10.2f\n",
+                r.name.c_str(), percentile(r.times_us, 50), percentile(r.times_us, 99),
+                mean(r.times_us), percentile(r.times_us, 100), mean(r.settled),
+                r.preprocessing_s, static_cast<double>(r.index_bytes) / kMiB,
+                static_cast<double>(r.workspace_bytes) / kMiB);
+  }
+}
+
+void write_csv(const std::string& file, const std::vector<Result>& results,
+               const std::vector<Query>& queries) {
+  std::ofstream out(file);
+  out << "algorithm,source,target,distance_ms,time_us,settled\n";
+  for (const Result& r : results) {
+    for (std::size_t i = 0; i < queries.size(); ++i) {
+      out << r.name << ',' << queries[i].source << ',' << queries[i].target << ','
+          << r.distances[i] << ',' << r.times_us[i] << ',' << r.settled[i] << '\n';
+    }
+  }
+  out.close();
+  if (!out) throw std::runtime_error("cannot write " + file);
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  Options options;
+  try {
+    options = parse_options(argc, argv);
+  } catch (const std::exception& error) {
+    std::fprintf(stderr,
+                 "error: %s\nusage: %s <file.graph> [--queries N] [--seed N] "
+                 "[--csv file]\n",
+                 error.what(), argv[0]);
+    return 2;
+  }
+  try {
+#ifndef NDEBUG
+    std::fprintf(stderr, "warning: debug build, timings are meaningless\n");
+#endif
+    const routing::RoadNetwork network = routing::load_network(options.graph_file);
+    const routing::Graph& graph = network.graph;
+    if (graph.num_nodes() == 0) throw std::runtime_error("the graph is empty");
+    const std::vector<Query> queries = random_queries(graph.num_nodes(), options);
+    std::printf("%s: %zu nodes, %zu edges, %zu queries, seed %u\n",
+                options.graph_file.c_str(), graph.num_nodes(), graph.num_edges(),
+                queries.size(), options.seed);
+
+    std::vector<Result> results;
+    {
+      Result result;
+      result.name = "dijkstra";
+      result.index_bytes = graph.memory_bytes();
+      routing::Dijkstra dijkstra(graph);
+      measure(dijkstra, queries, result);
+      results.push_back(std::move(result));
+    }
+    // Further algorithms go here.
+    for (const Result& result : results) check_against(results.front(), result, queries);
+
+    print(results);
+    if (!options.csv_file.empty()) write_csv(options.csv_file, results, queries);
+  } catch (const std::exception& error) {
+    std::fprintf(stderr, "error: %s\n", error.what());
+    return 1;
+  }
+}

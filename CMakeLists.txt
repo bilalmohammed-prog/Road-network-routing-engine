@@ -18,6 +18,7 @@ include(cmake/Dependencies.cmake)
 
 add_library(routing
   src/car_profile.cpp
+  src/dijkstra.cpp
   src/geo.cpp
   src/graph.cpp
   src/network_io.cpp
@@ -29,6 +30,9 @@ target_link_libraries(routing PRIVATE routing_options osmium_headers)
 
 add_executable(build_graph apps/build_graph.cpp)
 target_link_libraries(build_graph PRIVATE routing routing_options)
+
+add_executable(bench_queries bench/bench_queries.cpp)
+target_link_libraries(bench_queries PRIVATE routing routing_options)
 
 include(CTest)
 if(BUILD_TESTING)
